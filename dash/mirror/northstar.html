@@ -1,0 +1,621 @@
+<!doctype html><html><head><script src="./shim.js?v=1796710869"></script><meta charset="utf-8"><title>Cade · North Star</title>
+<style>
+:root{--bg:#0b0f17;--card:#121a27;--line:#1f2b3d;--tx:#d7e0ee;--mut:#7f8ca3;--g:#2fd38a;--r:#ff5c6c;--y:#ffc24a;--b:#5aa9ff}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}
+header{padding:14px 18px 0;border-bottom:1px solid var(--line)}
+header .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:10px}
+header h1{margin:0;font-size:16px}header .sub{color:var(--mut)}
+.pill{padding:2px 8px;border-radius:9px;font-size:11px;border:1px solid var(--line);font-weight:700}
+.tabs{display:flex;gap:4px;padding:0 0 0}
+.tabs button{background:transparent;color:var(--mut);border:0;border-bottom:2px solid transparent;padding:8px 14px;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.tabs button.on{color:var(--tx);border-bottom-color:var(--b)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));padding:16px 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.big{font-size:22px;font-weight:700}.g,.up{color:var(--g)}.r,.dn{color:var(--r)}.y{color:var(--y)}.m{color:var(--mut)}
+.full{grid-column:1/-1}table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:500}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.panel{display:none}.panel.on{display:block}
+#pnl-wrap{padding:16px 18px 28px}
+#pnl-strip{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#pnl-strip .chip{display:flex;flex-direction:column;gap:2px;min-width:140px}
+#pnl-strip .chip .lbl{color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+#pnl-strip .chip .val{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+#pnl-strip .meta{color:var(--mut);font-size:12px;margin-left:auto;max-width:420px;text-align:right;line-height:1.35}
+#pnl-cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px;max-width:920px}
+#pnl-cal-head h2{margin:0;font-size:16px;font-weight:700}
+#pnl-cal-head .nav{display:flex;gap:6px;align-items:center}
+#pnl-cal-head button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer}
+#pnl-cal-head button:hover{border-color:var(--b)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:920px}
+.cal-dow{text-align:center;color:var(--mut);font-size:11px;font-weight:600;padding:6px 0 2px;letter-spacing:.04em}
+.cal-cell{min-height:92px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 8px 6px;display:flex;flex-direction:column;gap:2px}
+.cal-cell.has{cursor:pointer}
+.cal-cell.has:hover,.cal-cell.sel{border-color:var(--b);box-shadow:0 0 0 1px rgba(90,169,255,.35)}
+.cal-cell.blank{visibility:hidden;border:0;background:transparent}
+.cal-cell.future{opacity:.45}
+.cal-cell.today{border-color:var(--b);box-shadow:0 0 0 1px rgba(90,169,255,.35)}
+.cal-cell.up-bg{background:rgba(47,211,138,.08)}
+.cal-cell.dn-bg{background:rgba(255,92,108,.08)}
+.cal-cell .d{color:var(--mut);font-size:11px;font-weight:600}
+.cal-cell.today .d{color:var(--b)}
+.cal-cell .pnl{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.cal-cell .pnl.zero{color:var(--mut);font-weight:500}
+.cal-cell .subn{color:var(--mut);font-size:10px;margin-top:auto}
+#pnl-day{max-width:920px;margin-top:16px}
+#pnl-day h3{margin:0 0 8px;font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.banner{border-color:var(--y)!important}
+.badge{margin-left:4px;font-style:normal}
+.missed{color:var(--y);font-size:11px;white-space:normal;margin-top:2px;line-height:1.3;max-width:420px}
+.legend{font-size:12px;line-height:1.5}
+td.wrap{white-space:normal}
+
+.tab-pad{padding:16px 18px 28px}
+.ovr-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ovr-big{font-size:52px;font-weight:800;line-height:1}
+.attrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
+.attr{display:flex;justify-content:space-between;gap:8px;background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.bar{height:7px;background:#0b1220;border-radius:6px;overflow:hidden;margin-top:4px;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;background:var(--g)}
+.bdg{display:inline-block;margin:2px 4px 2px 0;padding:2px 7px;border-radius:8px;border:1px solid var(--line);font-size:11px;opacity:.4}
+.bdg.on{opacity:1;border-color:var(--y);color:var(--y)}
+#mind-box{max-height:480px;overflow:auto;font-size:12px}
+.mline{display:grid;grid-template-columns:78px 78px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.mline .t,.mline .a{color:var(--mut)}
+.mline.alert .x{color:var(--r)}
+.mline.exit .x{color:var(--tx)}
+.mline.copy .x{color:var(--g)}
+.tag{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:7px;border:1px solid var(--line);font-size:10px;color:var(--mut)}
+.tag.paused{color:var(--r);border-color:var(--r)}
+.tag.fast{color:var(--y);border-color:var(--y)}
+</style></head><body>
+<header>
+  <div class="row">
+    <h1>Cade · North Star</h1>
+    <span class="sub" id="mode-sub">Paper book · live path off</span>
+    <span id="eng" class="pill">engine …</span>
+    <span id="feed" class="pill">feed …</span>
+    <span class="sub" id="gen"></span>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="paper" class="on">Paper</button>
+    <button type="button" data-tab="traders">Traders</button>
+    <button type="button" data-tab="cal">PnL Calendar</button>
+    <button type="button" data-tab="myplayer">MyPlayer</button>
+    <button type="button" data-tab="mind">Mind</button>
+    <button type="button" data-tab="wallet">Live Wallet</button>
+  </nav>
+</header>
+<div id="panel-paper" class="panel on"><div class="grid" id="root"><div class="card full m">Loading North Star book…</div></div></div>
+<div id="panel-cal" class="panel">
+  <div id="pnl-wrap">
+    <div id="pnl-strip">Loading calendar…</div>
+    <div id="pnl-cal-head">
+      <h2 id="pnl-month-label">—</h2>
+      <div class="nav">
+        <button type="button" id="pnl-prev" aria-label="Previous month">← Prev</button>
+        <button type="button" id="pnl-next" aria-label="Next month">Next →</button>
+      </div>
+    </div>
+    <div id="pnl-grid" class="cal-grid"></div>
+    <div id="pnl-day" class="card" hidden></div>
+  </div>
+</div>
+<div id="panel-wallet" class="panel"><div class="grid" id="wallet-root"><div class="card full m">Loading wallet view…</div></div></div>
+<div id="panel-traders" class="panel"><div class="tab-pad" id="traders-root"><div class="card full m">Loading traders…</div></div></div>
+<div id="panel-myplayer" class="panel"><div class="tab-pad" id="myplayer-root"><div class="card full m">Loading MyPlayer…</div></div></div>
+<div id="panel-mind" class="panel"><div class="tab-pad" id="mind-root"><div class="card full m">Loading Mind…</div></div></div>
+<script src="heal.js"></script>
+<script src="data.js"></script>
+<script src="wallet.js"></script>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+const U='<span class="m">—</span>', n=(v,d=2)=>v==null||v===''||isNaN(+v)?U:(+v).toFixed(d), cls=v=>+v>0?'g':+v<0?'r':'';
+const dot=c=>`<span class="dot" style="background:var(--${c})"></span>`;
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function fmtUsdSigned(v){
+  if(v==null||!Number.isFinite(Number(v))) return '—';
+  const n=Number(v);
+  if(Math.abs(n)<0.005) return '$0.00';
+  const sign=n>0?'+':'−';
+  return sign+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtR(v){
+  if(v==null||!Number.isFinite(Number(v))) return '—';
+  const n=Number(v);
+  return (n>0?'+':'')+n.toFixed(2)+'R';
+}
+function dowMon0(y,m,d){return (new Date(Date.UTC(y,m-1,d)).getUTCDay()+6)%7}
+function daysInMonth(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate()}
+function discIcon(k){
+  if(k==='new24h') return '<span class="badge" title="source entered the copy pool via discovery in the last 24 hours">🆕</span>';
+  if(k==='new7d') return '<span class="badge" title="source entered the copy pool via discovery in the last 7 days">🌱</span>';
+  return '';
+}
+function starIcon(p){
+  return (p&&p.moonbag)?'<span class="badge" title="moon bag working the trailing stop">⭐</span>':'';
+}
+function missedNote(p, unit){
+  if(!p||!p.missed_trail) return '';
+  const lab=esc(p.missed_trail_label||'🪂 trail after missed sell');
+  const bits=[lab];
+  if(p.trail_stop!=null&&isFinite(+p.trail_stop)) bits.push('stop '+Number(p.trail_stop).toPrecision(6));
+  if(p.trail_dist_pct!=null&&isFinite(+p.trail_dist_pct)) bits.push(n(p.trail_dist_pct,1)+'% from mark');
+  if(unit==='SOL' && p.trail_locked_sol!=null&&isFinite(+p.trail_locked_sol)) bits.push('locked '+n(p.trail_locked_sol,4)+' SOL');
+  if(unit!=='SOL' && p.trail_locked_usd!=null&&isFinite(+p.trail_locked_usd)) bits.push('locked $'+n(p.trail_locked_usd,2));
+  return '<div class="missed">'+bits.join(' · ')+'</div>';
+}
+function wcell(p, unit){
+  return esc(p&&p.wallet||'')+starIcon(p)+discIcon(p&&p.discovery)+missedNote(p, unit);
+}
+function legendCard(){
+  return '<div class="card full legend"><h3>Badges</h3>'
+    +'<div>⭐ moon bag working the trailing stop · 🪂 trail after a missed sell (shows trail stop, distance from mark, and money locked in) · 🆕 source entered the copy pool via discovery in the last 24 hours · 🌱 entered the pool via discovery in the last 7 days</div>'
+    +'<div class="m">Display only. Roster wallets already in the pool before discovery are not badged just for showing up on a discovery feed.</div></div>';
+}
+function readyBlock(D){
+  const R=D.ready_to_join||{};
+  const rows=(R.ready||[]).map(r=>{
+    const wr=r.win_rate==null?U:(n(r.win_rate*100,1)+'%');
+    const v=esc(r.verify||'pending')+(r.verify_note?(' · '+esc(r.verify_note)):'');
+    const tag=r.admit_status?` <span class="m">${esc(r.admit_status)}</span>`:'';
+    return `<tr><td class="wrap">${esc(r.name||'')}${tag}</td><td>${r.realized_usd==null?U:('$'+n(r.realized_usd,0))}</td><td>${wr}</td><td>${r.closed??U}</td><td>${r.id_known?'yes':'no'}</td><td class="wrap m">${v}</td></tr>`;
+  }).join('')||'<tr><td colspan="6" class="m">none passed the screen this sweep</td></tr>';
+  const near=(R.closest||[]).map(r=>{
+    const miss=(r.misses||[]).map(esc).join('; ')||'—';
+    const wr=r.win_rate==null?U:(n(r.win_rate*100,1)+'%');
+    return `<tr><td class="wrap">${esc(r.name||'')}</td><td>${r.realized_usd==null?U:('$'+n(r.realized_usd,0))}</td><td>${wr}</td><td>${r.closed??U}</td><td>${r.id_known?'yes':'no'}</td><td class="wrap m">${miss}</td></tr>`;
+  }).join('')||'<tr><td colspan="6" class="m">none</td></tr>';
+  return `<div class="card full"><h3>Ready to join</h3>
+    <div class="m">${esc(R.note||"Promote auto-admits at the earned tier (2.5 / 5 / 10 / 20%). Off: PROMOTE_OFF.")} · ${R.ready_n??0} ready · ${R.verify_pending_n??0} verify pending · ${R.verified_n??0} verified${R.et?(' · '+esc(R.et)):''}</div>
+    <table><tr><th>name</th><th>30d/USD</th><th>win</th><th>closed</th><th>id known</th><th>verify</th></tr>${rows}</table>
+    <h3 style="margin-top:12px">Closest (not yet ready)</h3>
+    <table><tr><th>name</th><th>USD</th><th>win</th><th>closed</th><th>id known</th><th>still misses</th></tr>${near}</table></div>`;
+}
+function overshootLine(D){
+  const S=D.overshoot_shadow||{};
+  const done=S.n_completed??0;
+  if(!done && !(S.n_open||S.n_confirmed_2x||S.n_skipped)) return '<div class="m">Overshoot-trail shadow (paper only) · no samples yet · no exit change</div>';
+  const cmp=done?(`shadow $${n(S.shadow_pnl)} vs actual $${n(S.actual_pnl)} on ${S.n_comparable??done} comparable`):'no completed overshoot exits yet';
+  return `<div class="m">Overshoot-trail shadow (paper only) · ${done} completed trail exit${done===1?'':'s'} · ${S.n_confirmed_2x??0} would have confirmed 2x · ${S.n_open??0} open · ${cmp} · proposal after enough samples</div>`;
+}
+function discBlock(D){
+
+  const d=(D.intake&&D.intake.discovery)||{};
+  const src=d.sources||{};
+  const names=['madeonsol','copytop','pumpbubble'];
+  if(!names.some(n=>src[n])) return '';
+  const rows=names.map(n=>{
+    const s=src[n]||{};
+    const ok=!!s.ok, c=s.count==null?'?':s.count;
+    const lab=n==='copytop'?'copy.top':n;
+    return `<div>${dot(ok?'g':'r')}${esc(lab)} <span class="m">${ok?'ok':'down'} · ${c}${s.error?' · '+esc(s.error):''}</span></div>`;
+  }).join('');
+  return `<div style="margin-top:8px"><h3>Discovery</h3>${rows}<div class="m">merged ${d.merged??'—'} · new ${d.new??'—'} · discovery only</div></div>`;
+}
+function loadNS(){
+  if(window.NS) return window.NS;
+  if(window.__M && window.__M['northstar.json'] && window.__M['northstar.json'].body){
+    try{return JSON.parse(window.__M['northstar.json'].body)}catch(e){}
+  }
+  if(window.parent && window.parent!==window && window.parent.DASH && window.parent.DASH.northstar) return window.parent.DASH.northstar;
+  return null;
+}
+function loadNSW(){return window.NSW||null}
+
+let tab='paper', viewY=null, viewM=null, selDay=null;
+
+function showTab(t){
+  tab=t||'paper';
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on', p.id==='panel-'+tab));
+  try{history.replaceState(null,'','#'+tab)}catch(e){}
+  render();
+}
+document.getElementById('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tab]');
+  if(b) showTab(b.dataset.tab);
+});
+document.getElementById('pnl-prev').addEventListener('click',()=>{
+  if(viewM==null) return;
+  viewM--; if(viewM<1){viewM=12;viewY--} selDay=null; renderCal();
+});
+document.getElementById('pnl-next').addEventListener('click',()=>{
+  if(viewM==null) return;
+  viewM++; if(viewM>12){viewM=1;viewY++} selDay=null; renderCal();
+});
+document.getElementById('pnl-grid').addEventListener('click',e=>{
+  const cell=e.target.closest('.cal-cell[data-date]');
+  if(!cell) return;
+  selDay=cell.dataset.date;
+  renderCal();
+});
+
+function renderPaper(){
+  const D=loadNS();
+  if(!D){document.getElementById('root').innerHTML='<div class="card full m">North Star data unavailable.</div>';return}
+  const up=!!D.engine_up, feed=D.feed||{};
+  const ec=up?'g':'r', fc=feed.state==='intake_down'?'r':feed.state==='roster_quiet'?'y':'g';
+  document.getElementById('eng').innerHTML=dot(ec)+(up?'engine up':'engine down');
+  document.getElementById('feed').innerHTML=dot(fc)+esc(feed.state==='intake_down'?'intake down':feed.state==='roster_quiet'?'roster quiet':'feed ok');
+  document.getElementById('gen').textContent=(D.hb_et||'')+(D.hb_age_s!=null?(' · '+D.hb_age_s+'s ago'):'');
+  const sub=document.getElementById('mode-sub');
+  if(sub) sub.textContent=D.live_active?'Paper book · live on':(D.mode==='live'?'Paper book · live on':'Paper book · live path off');
+
+  const pos=(D.positions||[]).map(p=>`<tr><td class="wrap">${wcell(p,'USD')}</td><td>${esc(p.mint)}</td><td>$${n(p.size_usd)}</td><td class="${cls(p.u_pnl)}">${n(p.u_pnl)}</td></tr>`).join('')||'<tr><td colspan="4" class="m">none open</td></tr>';
+  const copies=(D.copies||[]).map(r=>`<tr><td>${esc(r.et||'')}</td><td class="wrap">${wcell(r)}</td><td>$${n(r.size_usd)}</td><td>${esc(r.mint)}</td></tr>`).join('')||'<tr><td colspan="4" class="m">none yet</td></tr>';
+  const skips=(D.skips||[]).map(r=>`<tr><td>${esc(r.et||'')}</td><td class="wrap">${wcell(r)}</td><td>${esc(r.action)}</td><td>${esc(r.mint)}</td></tr>`).join('')||'<tr><td colspan="4" class="m">none yet</td></tr>';
+  const tiers=(D.tiers||[]).map(t=>`<tr><td>${esc(t.wallet)}</td><td>${n(t.pct,1)}%</td><td>${t.n??0}</td><td class="${cls(t.mean_r)}">${t.mean_r==null?'—':n(t.mean_r,3)}</td></tr>`).join('');
+  const rules=D.rules_on||{}, shadow=D.rule_shadow||{};
+  const ruleRows=Object.keys({...rules,...shadow}).map(k=>{
+    const on=rules[k], sh=shadow[k]||{};
+    return `<tr><td>${esc(k)}</td><td>${on===false?'off':'on'}</td><td>${sh.n??0}</td><td class="${cls(sh.score)}">${n(sh.score,3)}</td></tr>`;
+  }).join('')||'<tr><td colspan="4" class="m">no scores yet</td></tr>';
+  const ch=(D.changes||[]).map(c=>`<tr><td>${esc(c.kind)}</td><td>${esc(c.who)}</td><td>${esc(c.from)} → ${esc(c.to)}</td><td>${esc(c.why)}</td></tr>`).join('')||'<tr><td colspan="4" class="m">no learner moves yet</td></tr>';
+  const banner=feed.state==='intake_down'?`<div class="card full" style="border-color:var(--r)"><h3>Intake down</h3><div>${esc(feed.label)}</div></div>`:'';
+  const cal=D.pnl_calendar||{}, cur=cal.current||{};
+  const calLine=cal.n_closes?`<div class="m">${esc(cur.label||'Month')} P/L <span class="${cls(cur.pnl_usd)}">${fmtUsdSigned(cur.pnl_usd)}</span> · ${cur.n||0} closes · ${cur.win_days||0} win day${cur.win_days===1?'':'s'} · <a href="#cal" style="color:var(--b)" onclick="showTab('cal');return false">calendar →</a></div>`:'<div class="m">PnL calendar · no closed trades yet</div>';
+  document.getElementById('root').innerHTML=`${banner}
+  <div class="card"><h3>Equity (paper)</h3><div class="big">$${n(D.equity)}</div><div class="m">cash $${n(D.cash)} · Spot $${n(D.spot)} · ${D.open_n??'?'} open</div>${calLine}${overshootLine(D)}<div class="m">${D.live_active?'live on · paper book still running':'live path off'}</div></div>
+  <div class="card"><h3>Engine</h3><div>${dot(ec)}${up?'up':'down'} <span class="m">${esc(D.hb_et||'')}</span></div><div class="m">${esc(feed.label||'')}</div>${discBlock(D)}</div>
+  <div class="card full"><h3>Open positions</h3><table><tr><th>wallet</th><th>mint</th><th>size</th><th>uPnL</th></tr>${pos}</table></div>
+  ${readyBlock(D)}
+  <div class="card"><h3>Recent copies</h3><table><tr><th>time</th><th>wallet</th><th>size</th><th>mint</th></tr>${copies}</table></div>
+  <div class="card"><h3>Recent skips</h3><table><tr><th>time</th><th>wallet</th><th>reason</th><th>mint</th></tr>${skips}</table></div>
+  <div class="card full" data-paper-book="history"><h3>Paper trade history · last ${Math.min((D.ledger||[]).length,20)}</h3><table><tr><th>time</th><th>side</th><th>wallet</th><th>mint</th><th>size</th><th>PnL</th><th>reason</th></tr>${(D.ledger||[]).slice(0,20).map(r=>`<tr><td>${esc(r.et||'')}</td><td>${r.side==='sell'?'<span class="y">sell</span>':'buy'}</td><td class="wrap">${esc(r.wallet||'')}</td><td>${esc(r.mint||'')}</td><td>${r.usd===''||r.usd==null?U:('$'+n(r.usd))}</td><td class="${cls(r.pnl_usd)}">${r.pnl_usd===''||r.pnl_usd==null?U:n(r.pnl_usd)}</td><td>${esc(r.reason||'')}</td></tr>`).join('')||'<tr><td colspan="7" class="m">no paper trades yet</td></tr>'}</table></div>
+  <div class="card full"><h3>Wallet tiers</h3><table><tr><th>wallet</th><th>size %</th><th>closes</th><th>mean R</th></tr>${tiers}</table></div>
+  <div class="card"><h3>Rule shadow scores</h3><table><tr><th>rule</th><th>status</th><th>n</th><th>score</th></tr>${ruleRows}</table></div>
+  <div class="card"><h3>Change log</h3><table><tr><th>kind</th><th>who</th><th>move</th><th>why</th></tr>${ch}</table></div>
+  ${legendCard()}`;
+}
+
+function monthTotals(days,y,m){
+  const pfx=`${y}-${String(m).padStart(2,'0')}-`;
+  let pnl=0,n=0,wins=0,winDays=0,tradeDays=0;
+  Object.keys(days||{}).forEach(k=>{
+    if(!k.startsWith(pfx)) return;
+    const b=days[k]; tradeDays++; n+=b.n||0; pnl+=Number(b.pnl_usd||0); wins+=b.wins||0;
+    if(Number(b.pnl_usd)>0) winDays++;
+  });
+  return {pnl,n,wins,winDays,tradeDays};
+}
+
+function renderCal(){
+  const D=loadNS()||{};
+  const cal=D.pnl_calendar||{};
+  const days=cal.days||{};
+  const today=cal.today||'';
+  if(viewY==null){
+    const c=cal.current||{};
+    if(c.year&&c.month){viewY=c.year;viewM=c.month}
+    else if(today){viewY=+today.slice(0,4);viewM=+today.slice(5,7)}
+    else {const n=new Date();viewY=n.getFullYear();viewM=n.getMonth()+1}
+  }
+  const tot=monthTotals(days,viewY,viewM);
+  const clsP=v=>Number(v)>0?'up':Number(v)<0?'dn':'';
+  document.getElementById('pnl-strip').innerHTML=
+    `<div class="chip"><span class="lbl">${esc(MONTHS[viewM-1]||'')} P/L</span><span class="val ${clsP(tot.pnl)}">${fmtUsdSigned(tot.pnl)}</span><span class="m">${tot.n} close${tot.n===1?'':'s'}</span></div>`+
+    `<div class="chip"><span class="lbl">Win days</span><span class="val">${tot.winDays} / ${tot.tradeDays||0}</span><span class="m">${tot.wins} winning close${tot.wins===1?'':'s'}</span></div>`+
+    `<div class="chip"><span class="lbl">All-time realized</span><span class="val ${clsP(cal.net_pnl)}">${fmtUsdSigned(cal.net_pnl)}</span><span class="m">${cal.n_closes||0} closes · ${cal.win_days_all||0} win days</span></div>`+
+    `<div class="meta">Day = calendar date in ET (${esc(cal.tz||'America/New_York')}) · realized closes only · empty days are blank · updated ${esc(cal.asof_et||'—')}</div>`;
+  document.getElementById('pnl-month-label').textContent=(MONTHS[viewM-1]||'')+' '+viewY;
+  let g='';
+  for(const d of DOW) g+=`<div class="cal-dow">${d}</div>`;
+  const start=dowMon0(viewY,viewM,1), dim=daysInMonth(viewY,viewM);
+  for(let i=0;i<start;i++) g+='<div class="cal-cell blank"></div>';
+  for(let d=1;d<=dim;d++){
+    const key=`${viewY}-${String(viewM).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const b=days[key];
+    const isToday=key===today;
+    const isFuture=today && key>today;
+    const empty=!b||!b.n;
+    const pnl=b?Number(b.pnl_usd||0):0;
+    let pnlCls='zero', bg='';
+    if(!empty&&pnl>0){pnlCls='up';bg=' up-bg'}
+    else if(!empty&&pnl<0){pnlCls='dn';bg=' dn-bg'}
+    const pnlTxt=empty?(isFuture?'—':''):fmtUsdSigned(pnl);
+    const sub=empty?(isFuture?'':'') :( (b.n||0)+' close'+(b.n===1?'':'s')+(b.r!=null?(' · '+fmtR(b.r)):'') );
+    const sel=selDay===key?' sel':'';
+    const attr=empty?'':` data-date="${key}"`;
+    g+=`<div class="cal-cell${bg}${isFuture?' future':''}${isToday?' today':''}${empty?'':' has'}${sel}"${attr}><div class="d">${d}</div><div class="pnl ${pnlCls}">${pnlTxt}</div><div class="subn">${sub}</div></div>`;
+  }
+  document.getElementById('pnl-grid').innerHTML=g;
+  const box=document.getElementById('pnl-day');
+  if(selDay && days[selDay] && days[selDay].closes && days[selDay].closes.length){
+    const b=days[selDay];
+    const rows=b.closes.map(c=>{
+      const src=(c.sources&&c.sources.length)?esc(c.sources.join(' · ')):'<span class="m">—</span>';
+      const t=(c.et||'').replace('T',' ').replace(/-0[45]:00$/,' ET');
+      return `<tr><td>${esc(t)}</td><td>${esc(c.coin||c.mint||'')}</td><td>${esc(c.side||'sell')}</td><td class="wrap">${wcell(c)}</td><td class="${cls(c.pnl_usd)}">${fmtUsdSigned(c.pnl_usd)}</td><td class="${cls(c.r)}">${c.r==null?'—':fmtR(c.r)}</td><td>${esc(c.reason||'')}</td><td>${src}</td></tr>`;
+    }).join('');
+    box.hidden=false;
+    box.innerHTML=`<h3>${esc(selDay)} ET · ${fmtUsdSigned(b.pnl_usd)} · ${b.n} close${b.n===1?'':'s'} · ${b.wins||0}W / ${b.losses||0}L</h3>
+      <table><tr><th>time</th><th>coin</th><th>side</th><th>wallet</th><th>P/L</th><th>R</th><th>reason</th><th>source</th></tr>${rows}</table>`;
+  } else {
+    box.hidden=true; box.innerHTML='';
+  }
+}
+
+function skimCard(W){
+  const S=W.skim||{};
+  const dest=S.dest_short||S.dest||'EX22…ivk6';
+  const rec=(S.recent||[]).map(r=>`<tr><td>${esc(r.et||'')}</td><td>${r.ok?'<span class="g">ok</span>':('<span class="r">'+esc(r.kind||'fail')+'</span>')}</td><td>${r.send_sol==null?U:n(r.send_sol,6)}</td><td class="m">${esc(r.reason||'')}</td><td class="m">${esc(r.sig_short||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="m">no skims yet</td></tr>';
+  return `<div class="card full"><h3>Profit skim · 50% to ${esc(dest)}</h3>
+    <div class="m">${S.off?'skim off (SKIM_OFF file) · owed still queued':'half of net live profit, after fees, goes to the allowlisted address. Losses send nothing.'}</div>
+    <div>owed ${S.owe_sol==null?U:n(S.owe_sol,6)} SOL${S.off?' · off':''}</div>
+    <table><tr><th>time (ET)</th><th>status</th><th>sent SOL</th><th>reason</th><th>signature</th></tr>${rec}</table></div>`;
+}
+// Chill t755u: paper positions, PnL and history, built only from the paper book (window.NS).
+// Never reads the live wallet (window.NSW), so an empty / 0-SOL live wallet cannot hide it.
+function paperBookBlock(compact){
+  const D=loadNS();
+  if(!D) return '<div class="card full m" data-paper-book="missing">Paper book data unavailable.</div>';
+  const pos=(D.positions||[]).map(p=>`<tr><td class="wrap">${wcell(p,'USD')}</td><td>${esc(p.mint)}</td><td>$${n(p.size_usd)}</td><td class="${cls(p.u_pnl)}">${n(p.u_pnl)}</td></tr>`).join('')||'<tr><td colspan="4" class="m">none open</td></tr>';
+  const openN=(D.open_n!=null)?D.open_n:(D.positions||[]).length;
+  const cal=D.pnl_calendar||{}, cur=cal.current||{};
+  const pnl=cal.n_closes?`<div class="m">${esc(cur.label||'Month')} P/L <span class="${cls(cur.pnl_usd)}">${fmtUsdSigned(cur.pnl_usd)}</span> · ${cur.n||0} closes · all-time realized <span class="${cls(cal.net_pnl)}">${fmtUsdSigned(cal.net_pnl)}</span> · ${cal.n_closes} closes</div>`:'<div class="m">PnL · no closed paper trades yet</div>';
+  const led=(D.ledger||[]).slice(0, compact?10:20);
+  const hist=led.map(r=>`<tr><td>${esc(r.et||'')}</td><td class="${r.side==='sell'?'y':''}">${esc(r.side||'')}</td><td class="wrap">${esc(r.wallet||'')}</td><td>${esc(r.mint||'')}</td><td>${r.usd===''||r.usd==null?U:('$'+n(r.usd))}</td><td class="${cls(r.pnl_usd)}">${r.pnl_usd===''||r.pnl_usd==null?U:n(r.pnl_usd)}</td><td>${esc(r.reason||'')}</td></tr>`).join('')||'<tr><td colspan="7" class="m">no paper trades yet</td></tr>';
+  return `<div class="card" data-paper-book="pnl"><h3>Paper book · equity</h3><div class="big">$${n(D.equity)}</div><div class="m">cash $${n(D.cash)} · Spot $${n(D.spot)} · ${openN} open</div>${pnl}</div>
+  <div class="card full" data-paper-book="positions"><h3>Open positions (paper) · ${openN}</h3><table><tr><th>wallet</th><th>mint</th><th>size</th><th>uPnL</th></tr>${pos}</table><div class="m">Paper book · shown regardless of the live wallet balance.</div></div>
+  <div class="card full" data-paper-book="history"><h3>Paper trade history · last ${led.length}</h3><table><tr><th>time</th><th>side</th><th>wallet</th><th>mint</th><th>size</th><th>PnL</th><th>reason</th></tr>${hist}</table></div>`;
+}
+// Live side note only: says plainly when live is idle / has no SOL. Never touches paper rendering.
+function liveIdleNote(W){
+  if(!W||!W.set) return '<div class="card full m" data-live-note="unset">Live: wallet view unavailable here · live idle. Paper book keeps running.</div>';
+  const sol=(W.sol==null||W.sol===''||isNaN(+W.sol))?null:+W.sol;
+  if(sol==null) return `<div class="card full y" data-live-note="unknown">Live: SOL balance unknown${W.error?(' ('+esc(W.error)+')'):''} · live idle. Paper book keeps running.</div>`;
+  if(sol<=0) return '<div class="card full y" data-live-note="no-sol">Live: no SOL (0.000000) · live idle. Paper book keeps running and is shown below.</div>';
+  return '';
+}
+
+function renderWallet(){
+  const W=loadNSW();
+  const root=document.getElementById('wallet-root');
+  if(!W){root.innerHTML='<div class="card full m">Live wallet view unavailable.</div>'+liveIdleNote(null)+paperBookBlock(true);return}
+  if(!W.set){
+    root.innerHTML=`<div class="card full banner"><h3>Live wallet</h3><div class="big">wallet not set</div><div class="m">${esc(W.note||'No public live wallet address is configured.')}</div><div class="m">Display only · live path off · no signing</div></div>`+paperBookBlock(true);
+    return;
+  }
+  const stale=W.stale?` · stale ${n(W.cache_age_s,0)}s`:'';
+  const holds=(W.holdings||[]).map(h=>`<tr><td class="wrap">${esc(h.symbol||h.mint_short||h.mint||'')}${starIcon(h)}${discIcon(h.discovery)}${missedNote(h,'SOL')}</td><td>${n(h.amount,4)}</td><td>${h.usd==null?U:('$'+n(h.usd))}</td><td class="m">${esc(h.mint_short||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="m">no token holdings</td></tr>';
+  const txs=(W.txs||[]).map(t=>`<tr><td>${esc(t.et||'')}</td><td>${t.ok?'<span class="g">ok</span>':'<span class="r">err</span>'}</td><td class="m">${esc(t.sig_short||'')}</td><td class="m">${t.slot??''}</td><td>${esc(t.memo||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="m">no recent transactions</td></tr>';
+  const expl=W.explorer?`<a href="${esc(W.explorer)}" target="_blank" rel="noopener" style="color:var(--b)">solscan →</a>`:'';
+  root.innerHTML=`
+  <div class="card banner full"><h3>Live wallet · ${W.live_active?'live on':'display only'}</h3><div>${esc(W.note||(W.live_active?'Live path is on. Paper book still running.':'Read-only public on-chain view. Live path stays off.'))}</div><div class="m">${W.live_active?'live on · paper book still running':('live path off'+(W.live_enabled?' · config flag on, still not armed here':'')+(W.ready_to_go_live?' · funding check says ready (waiting on Chill)':''))}${W.kill_file?' · LIVE_OFF':''}</div></div>
+  ${liveIdleNote(W)}
+  ${paperBookBlock(true)}
+  <div class="card"><h3>SOL</h3><div class="big">${W.sol==null?U:n(W.sol,6)}</div><div class="m">updated ${esc(W.asof_et||'')}${esc(stale)}</div></div>
+  <div class="card"><h3>Address</h3><div class="big" style="font-size:16px">${esc(W.address_short||'')}</div><div class="m" style="word-break:break-all">${esc(W.address||'')}</div><div>${expl}</div></div>
+  <div class="card"><h3>Holdings</h3><div class="big">${W.holdings_n??0}</div><div class="m">${W.tokens_usd==null?'USD when DexScreener has a price':('marked $'+n(W.tokens_usd))}</div></div>
+  <div class="card full"><h3>Token holdings</h3><table><tr><th>token</th><th>amount</th><th>USD</th><th>mint</th></tr>${holds}</table></div>
+  <div class="card full"><h3>Recent transactions</h3><table><tr><th>time (ET)</th><th>status</th><th>signature</th><th>slot</th><th>memo</th></tr>${txs}</table></div>
+  ${skimCard(W)}
+  ${legendCard()}
+  ${W.error?`<div class="card full m">Note: ${esc(W.error)}</div>`:''}`;
+}
+
+
+function holdLab(s){
+  if(s==null||!isFinite(+s)) return '—';
+  s=+s;
+  if(s<60) return Math.round(s)+'s';
+  if(s<3600) return (s/60).toFixed(s<600?1:0)+'m';
+  return (s/3600).toFixed(1)+'h';
+}
+function sparkOVR(hist){
+  const v=(hist||[]).map(h=>+h.ovr).filter(Number.isFinite);
+  if(v.length<2) return '';
+  const W=160,H=36,lo=Math.min(...v,40),hi=Math.max(...v,99);
+  const pts=v.map((y,i)=>`${(i/(v.length-1)*W).toFixed(1)},${(H-(y-lo)/Math.max(1,hi-lo)*H).toFixed(1)}`).join(' ');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${pts}"/></svg>`;
+}
+function renderTraders(){
+  const el=document.getElementById('traders-root'); if(!el) return;
+  const D=loadNS()||{};
+  const T=D.traders||{}, C=D.candidates||{};
+  const rows=T.rows||[];
+  const body=rows.map(r=>{
+    const tr=r.trail10||{};
+    const bads=(r.badges||[]).map(b=>`<span class="tag${/paused/i.test(b)?' paused':(/fast/i.test(b)?' fast':'')}">${esc(b)}</span>`).join('');
+    return `<tr>
+      <td>${r.rank??''}</td>
+      <td class="wrap">${esc(r.name||r.wallet||'')}${bads}</td>
+      <td>${esc(r.tier||'')}</td>
+      <td>${r.shot_pct==null?'—':(n(r.shot_pct,1)+'%')}</td>
+      <td>${r.paused?'yes':'no'}</td>
+      <td>${esc(tr.wl||'0/0')}</td>
+      <td class="${cls(tr.r)}">${tr.r==null?'—':n(tr.r,2)}</td>
+      <td class="${cls(tr.pnl)}">${tr.pnl==null?'—':('$'+n(tr.pnl))}</td>
+      <td>${r.n??0}</td>
+      <td class="${cls(r.r_per_copy)}">${r.r_per_copy==null?'—':n(r.r_per_copy,3)}</td>
+      <td>${r.win_rate==null?'—':(n(r.win_rate,1)+'%')}</td>
+      <td>${holdLab(r.median_hold_s)}</td>
+      <td>${esc(r.last_trade_et||'—')}</td>
+      <td>${(r.shadow&&r.shadow.opens)||0}/${(r.shadow&&r.shadow.closes)||0}</td>
+      <td class="${cls(r.shadow&&r.shadow.mean_r)}">${!(r.shadow)||r.shadow.mean_r==null?'—':n(r.shadow.mean_r,3)}</td>
+      <td>${!(r.shadow)||r.shadow.win_pct==null?'—':(n(r.shadow.win_pct,1)+'%')}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="16" class="m">no pool traders yet</td></tr>';
+  const crows=(C.rows||[]).map(c=>{
+    const wr=c.win_rate==null?'—':(n(c.win_rate,1)+'%');
+    const usd=c.realized_usd==null?'—':('$'+Number(c.realized_usd).toLocaleString('en-US',{maximumFractionDigits:0}));
+    const already=c.already_in_pool?' <span class="tag">in pool</span>':'';
+    const adm=c.admit_status?` <span class="tag">${esc(c.admit_status)}</span>`:'';
+    return `<tr>
+      <td class="wrap">${esc(c.name||'')}${already}${adm}</td>
+      <td>${esc(c.kind||'')}</td>
+      <td>${usd}</td>
+      <td>${wr}</td>
+      <td>${c.closed??'—'}</td>
+      <td class="${cls(c.r_per_copy)}">${c.r_per_copy==null?'—':n(c.r_per_copy,3)}</td>
+      <td>${c.replay_n??'—'}</td>
+      <td>${c.proposed_pct==null?'—':(n(c.proposed_pct,1)+'%')}</td>
+      <td>${n(c.score,1)}</td>
+      <td class="wrap m">${esc(c.closeness||'—')}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="10" class="m">no discovery candidates yet</td></tr>';
+  el.innerHTML=`
+    <div class="card full"><h3>Trader tiers</h3>
+      <div class="m">${T.n??0} in the pool · ${T.active_n??0} active · ${T.paused_n??0} paused${T.promote_et?(' · rerank '+esc(T.promote_et)+' ('+esc(T.promote_status||'')+')'):' · local promotion scan not written yet'}</div>
+      <div class="m">${esc(T.note||'')}</div>
+      <table><tr><th>#</th><th>trader</th><th>tier</th><th>shot</th><th>paused</th><th>T10 W/L</th><th>T10 R</th><th>T10 P/L</th><th>n</th><th>R/copy</th><th>win</th><th>median hold</th><th>last trade</th><th>shadow open/close</th><th>shadow R</th><th>shadow win</th></tr>${body}</table>
+    </div>
+    <div class="card full"><h3>Best candidates</h3>
+      <div class="m">${C.ready_n??0} ready · ${C.closest_n??0} closest${C.et?(' · '+esc(C.et)):''}${C.promote_status?(' · scan '+esc(C.promote_status)):''}</div>
+      <div class="m">${esc(C.note||'')}</div>
+      <table><tr><th>name</th><th>kind</th><th>30d USD</th><th>win</th><th>closed</th><th>replay R/copy</th><th>replay n</th><th>proposed</th><th>score</th><th>how close</th></tr>${crows}</table>
+    </div>`;
+}
+function colOVR(v){return v>=80?'var(--g)':v>=60?'var(--y)':'var(--r)'}
+function renderMyPlayer(){
+  const el=document.getElementById('myplayer-root'); if(!el) return;
+  const d=(loadNS()||{}).myplayer;
+  if(!d||d.ovr==null){el.innerHTML='<div class="card full m">MyPlayer data unavailable.</div>';return}
+  const names={shot_selection:'Shot selection',finishing:'Finishing',clutch:'Clutch',defense:'Defense',consistency:'Consistency',discipline:'Discipline',iq:'IQ'};
+  const g=d.goal||{}, gp=g.paper||{}, gl=g.live||{};
+  const pct=x=>Math.max(0,Math.min(100,+x||0));
+  const nxt=d.next_phase||{};
+  const miss=(nxt.missing||[]).map(m=>esc(m.what)+' '+esc(m.value)+' / '+esc(m.target)).join(' · ')||'nothing';
+  const formulas=Object.keys(names).map(k=>`<div><b>${names[k]}</b>: ${esc((d.formulas||{})[k]||'')}</div>`).join('');
+  el.innerHTML=`
+    <div class="card full">
+      <h3>MyPlayer · North Star</h3>
+      <div class="m">${esc(d.player||'')} · updated ${esc(d.updated_et||'')}${d.ovr_change_7d!=null?(' · 7d '+(d.ovr_change_7d>0?'+':'')+d.ovr_change_7d):''}</div>
+      <div class="ovr-row"><div class="ovr-big" style="color:${colOVR(d.ovr)}">${d.ovr}</div>
+        <div><div><b>OVR</b> · phase <b>${esc(d.phase||'—')}</b></div><div style="color:${colOVR(d.ovr)}">${sparkOVR(d.history)}</div></div>
+      </div>
+      <div class="attrs">${Object.keys(names).map(k=>`<div class="attr"><span>${names[k]}</span><b style="color:${colOVR((d.attributes||{})[k])}">${(d.attributes||{})[k]??'n/a'}</b></div>`).join('')}</div>
+      ${nxt.next?`<div style="margin-top:10px">Next phase <b>${esc(nxt.next)}</b> · missing: ${miss}</div>`:''}
+      ${d.iq_inputs?`<div class="m" style="margin-top:6px">IQ inputs: ${Object.entries(d.iq_inputs).map(([k,v])=>esc(k)+' '+(v.verdict||'n/a')+' (n='+(v.n??0)+')').join(' · ')}</div>`:''}
+      <div style="margin-top:8px">${(d.badges||[]).map(b=>`<span class="bdg ${esc(b.tier||'')} ${b.earned?'on':''}" title="${esc(b.why||'')}">${esc(b.tier)} · ${esc(b.name)}</span>`).join('')}</div>
+      <div style="margin-top:12px">Goal $${g.usd_target||1000} / +${g.pct_target||1000}%
+        <div>paper $${n(gp.total)} (${gp.pct_of_1000usd??'?'}% of $1000${gp.growth_since_baseline_pct!=null?', '+gp.growth_since_baseline_pct+'% since card start':''})</div>
+        <div class="bar"><i style="width:${pct(gp.pct_of_1000usd)}%"></i></div>
+        <div>live ${gl.total==null?'USD when a SOL mark is available':('$'+n(gl.total)+' ('+(gl.pct_of_1000usd??'?')+'% of $1000)')}</div>
+        <div class="bar"><i style="width:${pct(gl.total==null?0:gl.pct_of_1000usd)}%"></i></div>
+      </div>
+      <details style="margin-top:10px"><summary>How the ratings are computed</summary>${formulas}<div>OVR = weighted: ${esc(JSON.stringify(d.ovr_weights||{}))}</div>
+        <div class="m">${esc(d.note||'')}</div>
+        <div class="m">Phases: ${esc((d.phase_rules||{})['survive->consistent']||'')} · ${esc((d.phase_rules||{})['consistent->go_big']||'')}</div>
+      </details>
+    </div>`;
+}
+function renderMind(){
+  const el=document.getElementById('mind-root'); if(!el) return;
+  const M=(loadNS()||{}).mind||{};
+  const think=(M.thinking_now||{}).text||'Mind is quiet.';
+  const s=M.soft||{};
+  const g=M.ovr99_gameplan||{};
+  const ap=M.a_plus||{};
+  const ideo=M.ideology||{};
+  const ideas=M.ideas||[];
+  const stream=M.stream||[];
+  const lines=stream.map(d=>{
+    const et=String(d.ts_et||'');
+    const hm=(et.match(/(\d{2}:\d{2}:\d{2})/)||et.match(/(\d{2}:\d{2})/)||[,''])[1];
+    return `<div class="mline ${esc(String(d.kind||'thought'))}"><span class="t">${esc(hm?hm.slice(0,5)+' ET':'—')}</span><span class="a">${esc(d.author||'—')}</span><span class="x">${esc(d.text||'')}</span></div>`;
+  }).join('')||'<div class="m">Mind is quiet.</div>';
+  const flags=((s.active_flags)||[]).map(f=>`<li>${esc(f.text||f)}</li>`).join('')||'<li class="m">none</li>';
+  const combos=(ap.a_plus_combos||[]).map(c=>`<tr><td>${esc(c.name)}</td><td>${c.n??0}</td><td class="${cls(c.mean_r)}">${n(c.mean_r,3)}</td><td>${c.win==null?'—':(n(c.win,1)+'%')}</td></tr>`).join('')||'<tr><td colspan="4" class="m">none yet</td></tr>';
+  const secs=(ideo.sections||[]).map(x=>`<h3>${esc(x.heading||'')}</h3><div>${esc(x.body||'')}</div>`).join('');
+  const ideaRows=ideas.map(i=>`<tr><td class="wrap">${esc(i.title||'')}</td><td class="wrap">${esc(i.why||'')}</td><td>${esc(i.status||'')}</td><td class="wrap">${esc(i.result||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="m">no ideas yet</td></tr>';
+  const gaps=(g.gaps||[]).map(m=>`<li>${esc(m.what)} · ${esc(m.value)} / ${esc(m.target)}</li>`).join('')||'<li class="m">none</li>';
+  el.innerHTML=`
+    <div class="card full"><h3>Thinking now</h3><div>${esc(think)}</div><div class="m">${esc((M.thinking_now||{}).updated_et||'')}</div></div>
+    <div class="grid" style="padding:12px 0">
+      <div class="card"><h3>Soft growth</h3>
+        <div>Kept closes <b>${s.n_kept??'—'}</b></div>
+        <div>Last 13 avg <b class="${cls(s.last13_avg_r)}">${s.last13_avg_r==null?'—':n(s.last13_avg_r,3)+'R'}</b> · ${s.last13_at_close_count??0} closes</div>
+        <div>Baseline <b class="${cls(s.baseline_avg_r)}">${s.baseline_avg_r==null?'—':n(s.baseline_avg_r,3)+'R'}</b></div>
+        <div class="m">${esc(s.last13_label||'')}</div>
+        <h3 style="margin-top:8px">Active flags</h3><ul>${flags}</ul>
+      </div>
+      <div class="card"><h3>${esc(g.title||'Game plan to 99 OVR')}</h3>
+        <div>OVR <b style="color:${colOVR(g.ovr)}">${g.ovr??'—'}</b> · phase <b>${esc(g.phase||g.letter||'—')}</b>${g.next?(' · next '+esc(g.next)):''}</div>
+        <div class="m">${esc(g.note||'')}</div>
+        <h3 style="margin-top:8px">Still missing</h3><ul>${gaps}</ul>
+      </div>
+      <div class="card"><h3>Best paper books</h3>
+        <div class="m">${esc(ap.proof_bar||ap.scale||'')}</div>
+        <table><tr><th>wallet</th><th>n</th><th>mean R</th><th>win</th></tr>${combos}</table>
+        <div class="m">${esc(ap.rule||'')}</div>
+      </div>
+    </div>
+    <div class="card full"><h3>${esc(ideo.title||'Playbook')}</h3>${secs}</div>
+    <div class="card full"><h3>Ideas</h3>
+      <table><tr><th>idea</th><th>why</th><th>status</th><th>result</th></tr>${ideaRows}</table>
+    </div>
+    <div class="card full"><h3>Mind stream</h3>
+      <div class="m">${stream.length} recent · ${esc(M.generated_et||'')} · ${esc(M.note||'')}</div>
+      <div id="mind-box">${lines}</div>
+    </div>`;
+}
+
+function showRenderError(err, where){
+  const msg='North Star paper failed to render'+(where?(' ('+where+')'):'')+': '+(err&&err.message?err.message:String(err||'unknown error'));
+  const el=document.getElementById('root');
+  if(el) el.innerHTML='<div class="card full" style="border-color:var(--r)"><h3>Paper render error</h3><div>'+esc(msg)+'</div><div class="m">Reload stopped so this page does not loop. Data is present; the view failed to draw.</div></div>';
+  try{console.error(msg, err)}catch(e){}
+}
+function render(){
+  try{ renderPaper(); }catch(e){ showRenderError(e, 'paper'); }
+  const tabs={cal:['renderCal','pnl-wrap'],wallet:['renderWallet','wallet-root'],traders:['renderTraders','traders-root'],myplayer:['renderMyPlayer','myplayer-root'],mind:['renderMind','mind-root']};
+  const t=tabs[tab]; if(!t) return;
+  try{ ({renderCal,renderWallet,renderTraders,renderMyPlayer,renderMind})[t[0]](); }
+  catch(e){
+    const el=document.getElementById(t[1]);
+    const msg=esc(tab+' tab failed to render: '+(e&&e.message?e.message:String(e||'unknown error')));
+    if(el) el.innerHTML='<div class="card full" style="border-color:var(--r)"><h3>'+esc(tab)+' tab error</h3><div>'+msg+'</div></div>'+(tab==='wallet'?paperBookBlock(true):'');
+    try{console.error(msg,e)}catch(_){}
+  }
+}
+function nsFetchData(ok,err){
+  const s=document.createElement('script');
+  s.src='data.js?t='+Date.now();
+  s.onload=()=>{
+    const w=document.createElement('script');
+    w.src='wallet.js?t='+Date.now();
+    w.onload=()=>{s.remove();w.remove();ok&&ok()};
+    w.onerror=()=>{s.remove();w.remove();window.NS?(ok&&ok()):(err&&err())};
+    document.head.appendChild(w);
+  };
+  s.onerror=()=>{s.remove();nsMirrorPaper(ok,err)};
+  document.head.appendChild(s);
+}
+// Chill t755u: the public GitHub mirror ships no data.js. Fall back to the mirror's
+// read-only paper snapshot (northstar.json, served by shim.js) so paper still renders.
+function nsMirrorPaper(ok,err){
+  if(typeof fetch!=='function'){err&&err();return}
+  fetch('northstar.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error('mirror '+r.status))).then(d=>{
+    if(d&&typeof d==='object'&&(d.positions||d.equity!=null)){ window.NS=d; ok&&ok(); }
+    else err&&err();
+  }).catch(()=>{err&&err()});
+}
+function nsShowLoadError(msg){
+  const el=document.getElementById('root');
+  if(el) el.innerHTML='<div class="card full" style="border-color:var(--r)"><h3>Paper failed to load</h3><div>'+esc(msg||'Data fetch failed.')+'</div><div class="m">Reload stopped so this page does not loop.</div></div>';
+}
+const nsHeal=(typeof createNSDashHeal==='function')?createNSDashHeal({
+  fetchData: nsFetchData,
+  reload: ()=>{ try{ location.reload(); }catch(e){} },
+  lastOk: window.NS ? Date.now() : 0,
+  onGiveUp: nsShowLoadError
+}):{markOk(){},run(){},shouldHeal(){return false}};
+function nsPoll(){
+  nsFetchData(()=>{ nsHeal.markOk(); try{ render(); }catch(e){ showRenderError(e, tab); } }, ()=>{ nsHeal.run(); });
+}
+function nsStaleWatch(){
+  const root=document.getElementById('root');
+  if(nsHeal.shouldHeal(!!loadNS(), root?root.textContent:'')) nsHeal.run();
+}
+const h=(location.hash||'').replace('#','');
+if(h==='cal'||h==='wallet'||h==='paper'||h==='traders'||h==='myplayer'||h==='mind') showTab(h);
+else render();
+setInterval(nsPoll, 8000);
+setInterval(nsStaleWatch, 5000);
+if(!loadNS()){ if(typeof createNSDashHeal==='function') nsHeal.run(); else nsFetchData(()=>{ try{ render(); }catch(e){ showRenderError(e, tab); } }, ()=>{}); }
+</script>
+</body></html>
